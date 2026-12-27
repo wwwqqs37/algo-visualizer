@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="零依赖的排序与寻路算法可视化：冒泡、选择、插入、快速、归并、堆排序，以及 BFS、DFS、A*、Dijkstra。" />
+    <title>算法可视化 · 排序与寻路</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="4" y="18" width="6" height="10" rx="1.5" fill="#38bdf8" />
+            <rect x="13" y="11" width="6" height="17" rx="1.5" fill="#a855f7" />
+            <rect x="22" y="4" width="6" height="24" rx="1.5" fill="#22c55e" />
+          </svg>
+          <h1>算法可视化</h1>
+        </div>
+        <nav class="modes" role="tablist" aria-label="模式切换">
+          <button id="mode-sorting" class="tab" role="tab" aria-selected="true" data-mode="sorting">
+            <kbd>1</kbd> 排序
+          </button>
+          <button id="mode-pathfinding" class="tab" role="tab" aria-selected="false" data-mode="pathfinding">
+            <kbd>2</kbd> 寻路
+          </button>
+        </nav>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深色 / 浅色主题" title="切换主题">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor" />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2 7 7M17 17l1.8 1.8M18.8 5.2 17 7M7 17l-1.8 1.8" />
+            </g>
+          </svg>
+        </button>
+      </header>
+
+      <main class="layout">
+        <section class="stage" aria-label="画布">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="sorting-canvas" aria-label="排序柱状图"></canvas>
+            <canvas id="pathfinding-canvas" aria-label="寻路网格" hidden></canvas>
+            <div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
+          </div>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+          <p class="hint" id="stage-hint"></p>
+        </section>
+
+        <aside class="panel" aria-label="控制面板">
+          <!-- 排序控制 -->
+          <div id="sorting-controls" class="controls">
+            <div class="field">
+              <label for="sort-algorithm">排序算法</label>
+              <select id="sort-algorithm"></select>
+            </div>
+            <div class="field">
+              <label for="sort-size">数组规模 <output id="sort-size-value">60</output></label>
+              <input id="sort-size" type="range" min="10" max="200" step="1" value="60" />
+            </div>
+            <div class="field">
+              <label for="sort-speed">动画速度 <output id="sort-speed-value">50</output></label>
+              <input id="sort-speed" type="range" min="1" max="100" step="1" value="50" />
+            </div>
+            <div class="buttons">
+              <button id="sort-random" type="button" class="btn">随机生成 <kbd>N</kbd></button>
+              <button id="sort-play" type="button" class="btn btn-primary">开始 <kbd>空格</kbd></button>
+              <button id="sort-step" type="button" class="btn">单步</button>
+              <button id="sort-reset" type="button" class="btn">重置 <kbd>R</kbd></button>
+            </div>
+            <dl class="stats">
+              <div><dt>比较次数</dt><dd id="sort-comparisons">0</dd></div>
+              <div><dt>交换 / 写入</dt><dd id="sort-swaps">0</dd></div>
+              <div><dt>耗时</dt><dd id="sort-time">0 ms</dd></div>
+              <div><dt>步骤</dt><dd id="sort-progress">0 / 0</dd></div>
+            </dl>
+            <article class="info" id="sort-info"></article>
+          </div>
+
+          <!-- 寻路控制 -->
+          <div id="pathfinding-controls" class="controls" hidden>
+            <div class="field">
+              <label for="path-algorithm">寻路算法</label>
+              <select id="path-algorithm"></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="path-rows">行数 <output id="path-rows-value">21</output></label>
+                <input id="path-rows" type="range" min="5" max="40" step="1" value="21" />
+              </div>
+              <div class="field">
+                <label for="path-cols">列数 <output id="path-cols-value">31</output></label>
+                <input id="path-cols" type="range" min="5" max="60" step="1" value="31" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="path-speed">动画速度 <output id="path-speed-value">60</output></label>
+              <input id="path-speed" type="range" min="1" max="100" step="1" value="60" />
+            </div>
+            <div class="buttons">
+              <button id="path-play" type="button" class="btn btn-primary">开始 <kbd>空格</kbd></button>
+              <button id="path-step" type="button" class="btn">单步</button>
+              <button id="path-reset" type="button" class="btn">重置 <kbd>R</kbd></button>
+              <button id="path-clear" type="button" class="btn">清空墙</button>
+              <button id="path-maze" type="button" class="btn">随机迷宫 <kbd>N</kbd></button>
+              <button id="path-obstacles" type="button" class="btn">随机障碍</button>
+            </div>
+            <dl class="stats">
+              <div><dt>访问节点</dt><dd id="path-visited">0</dd></div>
+              <div><dt>路径长度</dt><dd id="path-length">0</dd></div>
+              <div><dt>耗时</dt><dd id="path-time">0 ms</dd></div>
+              <div><dt>状态</dt><dd id="path-status">就绪</dd></div>
+              <div><dt>墙数</dt><dd id="path-walls">0</dd></div>
+              <div><dt>网格</dt><dd id="path-size">21 × 31</dd></div>
+            </dl>
+            <article class="info" id="path-info"></article>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span><kbd>空格</kbd> 开始 / 暂停</span>
+        <span><kbd>R</kbd> 重置</span>
+        <span><kbd>N</kbd> 换随机数据</span>
+        <span><kbd>1</kbd> 排序</span>
+        <span><kbd>2</kbd> 寻路</span>
+      </footer>
+    </div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

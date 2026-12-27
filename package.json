@@ -1,0 +1,17 @@
+{
+  "name": "algo-visualizer",
+  "version": "1.0.0",
+  "description": "零依赖、零构建的排序与寻路算法可视化（原生 ES Modules + Canvas）",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "wwwqqs37",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["algorithm", "visualization", "sorting", "pathfinding", "canvas"]
+}
